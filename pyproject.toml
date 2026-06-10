@@ -1,0 +1,59 @@
+[project]
+name = "flux-order-engine"
+version = "0.1.0"
+description = "Event-driven order backbone: transactional outbox, idempotent consumers, saga choreography, CQRS, and DLQ."
+readme = "README.md"
+authors = [{ name = "Harshdeep Kanhai", email = "harshdeepkanhai@gmail.com" }]
+requires-python = ">=3.13"
+dependencies = [
+    "aio-pika>=9.6.2",
+    "aiokafka>=0.14.0",
+    "asyncpg>=0.31.0",
+    "fastapi>=0.136.3",
+    "motor>=3.7.1",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.14.1",
+    "sqlalchemy[asyncio]>=2.0.50",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.49.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.18,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "flux"
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.21.0",
+    "httpx>=0.28.1",
+    "mypy>=2.1.0",
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.4.0",
+    "ruff>=0.15.16",
+    "testcontainers>=4.14.2",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+packages = ["flux"]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["aiokafka.*", "aio_pika.*", "motor.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

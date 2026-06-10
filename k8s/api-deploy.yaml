@@ -1,0 +1,33 @@
+# Order API: stateless HTTP front door for the write side.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flux-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: flux-api }
+  template:
+    metadata:
+      labels: { app: flux-api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/harshdeepkanhai/flux-order-engine:0.1.0
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - secretRef: { name: flux-env }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flux-api
+spec:
+  selector: { app: flux-api }
+  ports:
+    - port: 80
+      targetPort: 8000
